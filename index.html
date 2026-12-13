@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 5 Accesible (ACACIA / WCAG 2.1 AAA): Emergencias Químicas y Diagramas Modelo</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --text: #090d16;
+      --text-muted: #1e293b;
+      --primary: #0b2545;
+      --primary-contrast: #ffffff;
+      --accent: #8b0000;
+      --accent-contrast: #ffffff;
+      --border: #334155;
+      --focus-ring: #d97706;
+      --safe-bg: #ecfdf5;
+      --safe-border: #065f46;
+      --safe-text: #022c22;
+      --warn-bg: #fffbeb;
+      --warn-border: #92400e;
+      --warn-text: #451a03;
+      --bad-bg: #fef2f2;
+      --bad-border: #991b1b;
+      --bad-text: #450a0a;
+      --font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      --font-size-base: 18px;
+      --line-height: 1.65;
+      --letter-spacing: 0.01em;
+      --word-spacing: 0.04em;
+    }
+
+    /* TEMAS DE CONTRASTE WCAG 2.1 AAA (>= 7:1) */
+    body.theme-dark {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-alt: #1f2937;
+      --text: #f8fafc;
+      --text-muted: #e2e8f0;
+      --primary: #93c5fd;
+      --primary-contrast: #090d16;
+      --accent: #fca5a5;
+      --accent-contrast: #090d16;
+      --border: #94a3b8;
+      --focus-ring: #fde047;
+      --safe-bg: #064e3b;
+      --safe-border: #6ee7b7;
+      --safe-text: #ecfdf5;
+      --warn-bg: #78350f;
+      --warn-border: #fcd34d;
+      --warn-text: #fffbeb;
+      --bad-bg: #7f1d1d;
+      --bad-border: #fca5a5;
+      --bad-text: #fef2f2;
+    }
+
+    body.theme-amber {
+      --bg: #fdf6e3;
+      --surface: #eee8d5;
+      --surface-alt: #e4decb;
+      --text: #073642;
+      --text-muted: #002b36;
+      --primary: #002b36;
+      --primary-contrast: #fdf6e3;
+      --accent: #7f1d1d;
+      --accent-contrast: #fdf6e3;
+      --border: #586e75;
+      --focus-ring: #b58900;
+      --safe-bg: #e6f4ea;
+      --safe-border: #137333;
+      --safe-text: #0d3b1e;
+      --warn-bg: #fef7e0;
+      --warn-border: #b06000;
+      --warn-text: #3e2000;
+      --bad-bg: #fce8e6;
+      --bad-border: #a50e0e;
+      --bad-text: #410606;
+    }
+
+    /* MODO DISLEXIA (Lectura fácil, espaciado ampliado, sin serifas) */
+    body.dyslexia-mode {
+      --font-family: 'Verdana', 'Tahoma', 'Arial', sans-serif;
+      --line-height: 2.0;
+      --letter-spacing: 0.08em;
+      --word-spacing: 0.22em;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-family);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      word-spacing: var(--word-spacing);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Foco visible AAA */
+    :focus-visible {
+      outline: 4px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Enlace saltar al contenido */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 1rem;
+      background: var(--primary);
+      color: var(--primary-contrast);
+      padding: 0.8rem 1.2rem;
+      font-weight: 700;
+      z-index: 1000;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    /* BARRA DE ACCESIBILIDAD ACACIA / WCAG 2.1 AAA */
+    .a11y-toolbar {
+      background-color: var(--surface-alt);
+      border-bottom: 3px solid var(--border);
+      padding: 0.85rem 1rem;
+    }
+    .a11y-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .a11y-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .a11y-label {
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-right: 0.25rem;
+    }
+    .tool-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem 0.85rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .tool-btn:hover {
+      background-color: var(--surface);
+    }
+    .tool-btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--primary-contrast);
+      border-color: var(--primary);
+    }
+    .tts-btn {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .tts-btn:hover {
+      opacity: 0.92;
+    }
+
+    /* ENCABEZADO */
+    header {
+      background-color: var(--surface);
+      border-bottom: 4px solid var(--accent);
+      padding: 1.75rem 1rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      max-width: 900px;
+      margin-inline: auto;
+    }
+    header p {
+      margin: 0.6rem auto 0;
+      max-width: 820px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* NAVEGACIÓN POR PESTAÑAS ARIA */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background-color: var(--surface-alt);
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      min-height: 48px;
+      padding: 0.75rem 1.35rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-contrast);
+      border-color: var(--primary);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      max-width: 960px;
+      margin: 1.75rem auto;
+      padding: 0 1rem;
+    }
+    .panel {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+    }
+    .panel[hidden] {
+      display: none;
+    }
+
+    .context-box {
+      background-color: var(--bad-bg);
+      color: var(--bad-text);
+      border: 2px solid var(--bad-border);
+      border-left: 8px solid var(--bad-border);
+      padding: 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    /* SIMULADOR DE DECISIONES RAMIFICADO */
+    .step-pill {
+      display: inline-block;
+      background-color: var(--primary);
+      color: var(--primary-contrast);
+      padding: 0.35rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 0.75rem;
+    }
+    .options-fieldset {
+      border: none;
+      padding: 0;
+      margin: 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .options-legend {
+      font-weight: 800;
+      font-size: 1.12rem;
+      margin-bottom: 0.9rem;
+    }
+    .opt-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 1.1rem 1.2rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: inherit;
+      cursor: pointer;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background-color: var(--surface-alt);
+      border-color: var(--primary);
+    }
+    .opt-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .opt-btn.chosen {
+      border-width: 4px;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .feedback-region {
+      margin-top: 1.35rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+    }
+    .feedback-region[hidden] {
+      display: none;
+    }
+    .feedback-region.good {
+      background-color: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+    .feedback-region.partial {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .feedback-region.bad {
+      background-color: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .action-btn {
+      min-height: 48px;
+      margin-top: 1rem;
+      padding: 0.75rem 1.5rem;
+      background-color: var(--primary);
+      color: var(--primary-contrast);
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .score-summary {
+      background-color: var(--bg);
+      border: 3px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-align: center;
+    }
+    .score-big {
+      font-size: 2.5rem;
+      font-weight: 900;
+      margin: 0.5rem 0;
+    }
+
+    /* DIAGRAMAS MODELO ACCESIBLES (ESTRUCTURA SEMÁNTICA + VISUAL) */
+    .flow-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.4rem;
+    }
+    .flow-diagram {
+      list-style: none;
+      padding: 1.25rem;
+      margin: 0;
+      background-color: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .flow-diagram li {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .node-oval {
+      background-color: var(--primary);
+      color: var(--primary-contrast);
+      padding: 0.75rem 1.6rem;
+      border-radius: 999px;
+      font-weight: 800;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+    }
+    .node-rect {
+      background-color: var(--surface);
+      border: 3px solid var(--primary);
+      color: var(--text);
+      padding: 0.9rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+    }
+    .node-diamond {
+      background-color: var(--warn-bg);
+      border: 3px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 800;
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+    }
+    .symbol-tag {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.3rem;
+      opacity: 0.9;
+    }
+    .connector-arrow {
+      font-weight: 900;
+      font-size: 1.3rem;
+      margin: 0.25rem 0;
+    }
+    .branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      width: 100%;
+      max-width: 760px;
+      margin-top: 0.4rem;
+    }
+    @media (max-width: 680px) {
+      .branches { grid-template-columns: 1fr; }
+    }
+    .branch-no {
+      background-color: var(--bad-bg);
+      color: var(--bad-text);
+      border: 2px solid var(--bad-border);
+      padding: 0.95rem;
+      border-radius: 8px;
+    }
+    .branch-yes {
+      background-color: var(--safe-bg);
+      color: var(--safe-text);
+      border: 2px solid var(--safe-border);
+      padding: 0.95rem;
+      border-radius: 8px;
+    }
+
+    /* GUÍA DE LECTURA (REGLA DE SEGUIMIENTO VISUAL) */
+    #reading-guide {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: rgba(217, 119, 6, 0.16);
+      border-top: 2px solid var(--focus-ring);
+      border-bottom: 2px solid var(--focus-ring);
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+    body.guide-active #reading-guide {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.75rem 1rem;
+      border-top: 2px solid var(--border);
+      margin-top: 2rem;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Saltar directamente al contenido principal</a>
+<div id="reading-guide" aria-hidden="true"></div>
+
+<!-- BARRA DE ACCESIBILIDAD UNIVERSAL (ACACIA / WCAG 2.1 AAA) -->
+<section class="a11y-toolbar" aria-label="Herramientas de accesibilidad visual y lectura por voz">
+  <div class="a11y-inner">
+    <div class="a11y-group" role="group" aria-label="Lectura en voz alta">
+      <span class="a11y-label">Voz:</span>
+      <button type="button" class="tool-btn tts-btn" id="btn-read-page" onclick="readCurrentPanel()">
+        🔊 Escuchar sección
+      </button>
+      <button type="button" class="tool-btn" id="btn-stop-read" onclick="stopSpeech()">
+        ⏹ Detener voz
+      </button>
+    </div>
+
+    <div class="a11y-group" role="group" aria-label="Tamaño de letra">
+      <span class="a11y-label">Texto:</span>
+      <button type="button" class="tool-btn" onclick="changeFontSize(-2)" aria-label="Reducir tamaño de texto">A-</button>
+      <button type="button" class="tool-btn" onclick="resetFontSize()" aria-label="Restablecer tamaño de texto">A</button>
+      <button type="button" class="tool-btn" onclick="changeFontSize(2)" aria-label="Aumentar tamaño de texto">A+</button>
+    </div>
+
+    <div class="a11y-group" role="group" aria-label="Contraste de color">
+      <span class="a11y-label">Contraste:</span>
+      <button type="button" class="tool-btn" id="theme-light" aria-pressed="true" onclick="setTheme('light')">Claro</button>
+      <button type="button" class="tool-btn" id="theme-amber" aria-pressed="false" onclick="setTheme('amber')">Sepia</button>
+      <button type="button" class="tool-btn" id="theme-dark" aria-pressed="false" onclick="setTheme('dark')">Oscuro AAA</button>
+    </div>
+
+    <div class="a11y-group" role="group" aria-label="Apoyo a lectura y dislexia">
+      <button type="button" class="tool-btn" id="btn-dyslexia" aria-pressed="false" onclick="toggleDyslexia()">
+        📖 Modo Dislexia
+      </button>
+      <button type="button" class="tool-btn" id="btn-guide" aria-pressed="false" onclick="toggleGuide()">
+        📏 Guía de lectura
+      </button>
+    </div>
+  </div>
+</section>
+
+<header>
+  <h1>Módulo 5: Simulador Accesible de Emergencias Químicas y Diagramas Modelo</h1>
+  <p>Recurso diseñado bajo criterios de accesibilidad digital (ACACIA / WCAG 2.1 AAA) — Caso Planta Escobedo (Anexo 08) y Protocolos Operativos (SOP)</p>
+</header>
+
+<nav class="tablist" role="tablist" aria-label="Secciones del simulador">
+  <button type="button" role="tab" class="tab-btn" id="tab-sim" aria-selected="true" aria-controls="panel-sim" onclick="switchTab('sim')">
+    1. Simulación de Caso Práctico (Planta Escobedo)
+  </button>
+  <button type="button" role="tab" class="tab-btn" id="tab-flows" aria-selected="false" aria-controls="panel-flows" onclick="switchTab('flows')">
+    2. Diagramas de Flujo Modelo (Guía Proyecto 5.3)
+  </button>
+</nav>
+
+<main id="main-content" tabindex="-1">
+  <!-- PANEL 1: SIMULACIÓN RAMIFICADA -->
+  <section id="panel-sim" class="panel" role="tabpanel" aria-labelledby="tab-sim">
+    <div class="section-header-flex">
+      <h2 style="margin:0;">Estudio de Caso Interactivo: Fuga en Planta Escobedo (Anexo 08)</h2>
+      <button type="button" class="tool-btn" onclick="speakText(document.getElementById('context-desc').innerText)">
+        🔊 Leer contexto
+      </button>
+    </div>
+
+    <div id="context-desc" class="context-box">
+      <strong>Escenario Crítico:</strong> Durante una maniobra de trasvase de sustancia corrosiva y tóxica (amoníaco concentrado) en el área de almacenamiento y preparación, falla una válvula de alivio generando una nube irritante y un charco corrosivo en el piso. Dos operadores se encuentran cerca del punto de fuga. <strong>Asumes el mando como Coordinador de Emergencias.</strong>
+    </div>
+
+    <div id="sim-stage" aria-live="polite"></div>
+  </section>
+
+  <!-- PANEL 2: DIAGRAMAS MODELO -->
+  <section id="panel-flows" class="panel" role="tabpanel" aria-labelledby="tab-flows" hidden>
+    <div class="section-header-flex">
+      <h2 style="margin:0;">Diagramas de Flujo Modelo (Referencia para Actividad 5.3)</h2>
+      <button type="button" class="tool-btn" onclick="speakText(document.getElementById('flow-list').innerText)">
+        🔊 Escuchar diagrama actual
+      </button>
+    </div>
+
+    <p>Selecciona cada protocolo operativo para revisar su secuencia lógica paso a paso (Inicio, Procesos, Rombos de Decisión Sí/No y Fin) antes de diseñar tus diagramas en Google Drawings:</p>
+
+    <div class="flow-controls" role="group" aria-label="Seleccionar diagrama de flujo modelo">
+      <button type="button" class="tool-btn" id="btn-f1" aria-pressed="true" onclick="showFlow('f1')">Modelo 1: Derrame Químico (HDS)</button>
+      <button type="button" class="tool-btn" id="btn-f2" aria-pressed="false" onclick="showFlow('f2')">Modelo 2: Conato de Incendio (PASS)</button>
+      <button type="button" class="tool-btn" id="btn-f3" aria-pressed="false" onclick="showFlow('f3')">Modelo 3: Salpicadura Química</button>
+    </div>
+
+    <ol id="flow-list" class="flow-diagram" aria-live="polite"></ol>
+  </section>
+</main>
+
+<footer>
+  <p>Recurso educativo accesible (ACACIA / WCAG 2.1 AAA) — Taller: Gestión Preventiva y Respuesta Segura en Laboratorios.</p>
+</footer>
+
+<script>
+  /* --- CONTROL DE VOZ (WEB SPEECH API EN ESPAÑOL) --- */
+  function speakText(text) {
+    if (!('speechSynthesis' in window)) {
+      alert("Tu navegador no soporta lectura en voz alta automática.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'es-MX';
+    utterance.rate = 0.95;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function stopSpeech() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function readCurrentPanel() {
+    const simVisible = !document.getElementById('panel-sim').hidden;
+    const target = simVisible ? document.getElementById('panel-sim') : document.getElementById('panel-flows');
+    speakText(target.innerText);
+  }
+
+  /* --- AJUSTES VISUALES Y MODO DISLEXIA --- */
+  let currentFontSize = 18;
+  function changeFontSize(delta) {
+    currentFontSize = Math.min(26, Math.max(14, currentFontSize + delta));
+    document.documentElement.style.setProperty('--font-size-base', currentFontSize + 'px');
+  }
+  function resetFontSize() {
+    currentFontSize = 18;
+    document.documentElement.style.setProperty('--font-size-base', '18px');
+  }
+
+  function setTheme(theme) {
+    document.body.classList.remove('theme-dark', 'theme-amber');
+    ['light', 'amber', 'dark'].forEach(t => {
+      document.getElementById('theme-' + t).setAttribute('aria-pressed', t === theme ? 'true' : 'false');
+    });
+    if (theme === 'dark') document.body.classList.add('theme-dark');
+    if (theme === 'amber') document.body.classList.add('theme-amber');
+  }
+
+  function toggleDyslexia() {
+    const active = document.body.classList.toggle('dyslexia-mode');
+    document.getElementById('btn-dyslexia').setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  function toggleGuide() {
+    const active = document.body.classList.toggle('guide-active');
+    document.getElementById('btn-guide').setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if (document.body.classList.contains('guide-active')) {
+      const guide = document.getElementById('reading-guide');
+      guide.style.top = (e.clientY - 24) + 'px';
+    }
+  });
+
+  /* --- NAVEGACIÓN POR PESTAÑAS --- */
+  function switchTab(tabKey) {
+    stopSpeech();
+    const isSim = tabKey === 'sim';
+    document.getElementById('tab-sim').setAttribute('aria-selected', isSim ? 'true' : 'false');
+    document.getElementById('tab-flows').setAttribute('aria-selected', !isSim ? 'true' : 'false');
+    document.getElementById('panel-sim').hidden = !isSim;
+    document.getElementById('panel-flows').hidden = isSim;
+  }
+
+  /* --- SIMULACIÓN RAMIFICADA DE CASOS PRÁCTICOS --- */
+  const casesData = [
+    {
+      step: "Etapa 1 de 4: Evaluación Inicial y Alerta (Primeros 60 segundos)",
+      question: "Percibes olor picante intenso y ves vapor blanco saliendo de la brida. Un operador tose cerca de la válvula. ¿Cuál es tu primera orden inmediata?",
+      options: [
+        {
+          text: "Opción A: Entrar rápidamente con cubrebocas quirúrgico y bata de algodón para cerrar la válvula manualmente antes de que salga más gas.",
+          points: 0,
+          level: "bad",
+          feedback: "Error crítico de seguridad. Un cubrebocas quirúrgico no filtra gases tóxicos ni corrosivos; te convertirías en una segunda víctima. Nunca ingreses sin evaluar las Secciones 4, 6 y 8 de la Hoja de Datos de Seguridad y sin equipo de respiración autónoma."
+        },
+        {
+          text: "Opción B: Activar la alarma de emergencia, evacuar al personal no esencial a favor del viento hacia el punto de reunión, acordonar el perímetro y consultar las Secciones 6 y 8 de la HDS.",
+          points: 25,
+          level: "good",
+          feedback: "Decisión óptima conforme a la NOM-002-STPS-2010 y NOM-018-STPS-2015. Priorizar la vida, aislar la zona de peligro evitando la dirección del viento y verificar la HDS antes de intervenir evita víctimas secundarias."
+        },
+        {
+          text: "Opción C: Abrir todas las puertas y aplicar agua con manguera directamente sobre la fuga para intentar diluir el gas en el ambiente.",
+          points: 10,
+          level: "partial",
+          feedback: "Acción riesgosa. Aplicar agua sin verificar las Secciones 5 y 6 de la HDS puede generar reacciones exotérmicas o arrastrar el charco corrosivo hacia el drenaje pluvial, incumpliendo la normatividad ambiental."
+        }
+      ]
+    },
+    {
+      step: "Etapa 2 de 4: Selección Técnica de EPP y Clasificación de Atmósfera",
+      question: "La HDS indica peligro agudo por inhalación y corrosión cutánea grave, con concentración desconocida en recinto cerrado. ¿Qué equipamiento autorizas para la brigada?",
+      options: [
+        {
+          text: "Opción A: Respirador purificador con cartucho para vapores orgánicos, lentes de seguridad convencionales y guantes de látex.",
+          points: 5,
+          level: "bad",
+          feedback: "EPP insuficiente conforme a la NOM-017-STPS-2024. En atmósferas con concentración desconocida o inmediatamente peligrosa para la vida y la salud, los cartuchos filtrantes fallan y el látex se degrada frente a corrosivos."
+        },
+        {
+          text: "Opción B: Equipo de Respiración Autónoma (SCBA) de presión positiva, traje resistente a químicos (neopreno o butilo), botas y doble guante de nitrilo o neopreno.",
+          points: 25,
+          level: "good",
+          feedback: "Selección técnica correcta. Ante gases tóxicos y corrosivos en recinto cerrado, la Sección 8 de la HDS exige suministro de aire independiente (SCBA) y barrera dérmica completa resistente a permeación."
+        },
+        {
+          text: "Opción C: Mascarilla N95, careta facial y mandil de PVC sobre ropa de calle.",
+          points: 0,
+          level: "bad",
+          feedback: "Falla grave de bioseguridad. Una mascarilla N95 solo retiene partículas sólidas, no gases ni vapores químicos corrosivos."
+        }
+      ]
+    },
+    {
+      step: "Etapa 3 de 4: Primeros Auxilios ante Salpicadura Química",
+      question: "El operador evacuado presenta ardor intenso en ojos y antebrazo derecho tras recibir salpicadura líquida corrosiva. ¿Qué protocolo aplicas de inmediato?",
+      options: [
+        {
+          text: "Opción A: Aplicar una solución diluida de ácido bórico o vinagre sobre el antebrazo y ojos para neutralizar el químico rápidamente.",
+          points: 0,
+          level: "bad",
+          feedback: "Procedimiento estrictamente prohibido. Nunca apliques sustancias neutralizantes sobre piel u ojos: la reacción ácido-base libera calor (reacción exotérmica) que agrava la quemadura química."
+        },
+        {
+          text: "Opción B: Trasladarlo a la estación lavaojos y regadera de emergencia, irrigar con agua abundante continua durante al menos 15 minutos retirando ropa y reloj contaminados, y activar el servicio médico (911).",
+          points: 25,
+          level: "good",
+          feedback: "Protocolo de primeros auxilios impecable según la Sección 4 de la HDS. La irrigación mecánica continua durante mínimo 15 minutos diluye y arrastra el agente corrosivo sin causar daño térmico adicional."
+        },
+        {
+          text: "Opción C: Secar la piel con toallas de papel absorbente, aplicar pomada para quemaduras y enviarlo a valoración externa.",
+          points: 5,
+          level: "partial",
+          feedback: "Procedimiento incorrecto. Frotar la piel extiende el agente corrosivo y las pomadas atrapan el químico contra el tejido. Requiere irrigación continua de 15 minutos y atención médica urgente."
+        }
+      ]
+    },
+    {
+      step: "Etapa 4 de 4: Contención y Disposición Ambiental (NOM-052-SEMARNAT-2005)",
+      question: "La válvula ya fue aislada. Queda un charco de líquido corrosivo y material absorbente contaminado en el piso. ¿Cómo concluyes la emergencia?",
+      options: [
+        {
+          text: "Opción A: Lavar el piso con abundante agua hacia la tarja o alcantarilla más cercana para eliminar los vapores.",
+          points: 0,
+          level: "bad",
+          feedback: "Infracción ambiental grave. Descargar sustancias corrosivas o reactivas al drenaje viola la NOM-052-SEMARNAT-2005 y puede generar gases tóxicos en las tuberías."
+        },
+        {
+          text: "Opción B: Contener con diques y absorbente inerte compatible (vermiculita o arena seca), recolectar en tambor hermético etiquetado con pictograma SGA como Residuo Peligroso y enviarlo a almacén temporal autorizado.",
+          points: 25,
+          level: "good",
+          feedback: "Cierre normativo ejemplar. Cumples con las Secciones 6 y 13 de la HDS, la NOM-018-STPS-2015 en etiquetado y la NOM-052-SEMARNAT-2005 para disposición controlada de residuos peligrosos."
+        },
+        {
+          text: "Opción C: Recoger el absorbente con escoba común y depositarlo en bolsa negra de basura municipal.",
+          points: 5,
+          level: "partial",
+          feedback: "Manejo inadecuado. El material impregnado con una sustancia corrosiva o tóxica adquiere la característica de Residuo Peligroso y no puede disponerse como basura municipal."
+        }
+      ]
+    }
+  ];
+
+  let stageIndex = 0;
+  let score = 0;
+
+  function renderStage() {
+    const container = document.getElementById('sim-stage');
+    if (stageIndex >= casesData.length) {
+      const verdict = score >= 85
+        ? "Excelente criterio operativo y normativo. Estás preparado para diseñar los diagramas de flujo de tu Proyecto Integrador Final 5.3."
+        : score >= 50
+        ? "Desempeño aceptable, pero revisa las retroalimentaciones sobre equipo autónomo SCBA, irrigación de 15 minutos y disposición NOM-052 antes de tu entrega final."
+        : "Atención: Se detectaron decisiones críticas que pondrían en riesgo la integridad física o el ambiente. Repasa las Sesiones 13 a 15 y repite la simulación.";
+
+      container.innerHTML = `
+        <div class="score-summary">
+          <h3>Diagnóstico Final de Respuesta a Emergencias</h3>
+          <div class="score-big" aria-label="Puntaje final: ${score} de 100 puntos">${score} / 100 pts</div>
+          <p id="final-verdict">${verdict}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; justify-content:center;">
+            <button type="button" class="action-btn" onclick="speakText('Puntaje final: ${score} de 100 puntos. ${verdict}')">🔊 Escuchar resultado</button>
+            <button type="button" class="action-btn" onclick="restartSim()">🔄 Reiniciar simulación</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const current = casesData[stageIndex];
+    const buttonsHtml = current.options.map((opt, i) => `
+      <button type="button" class="opt-btn" id="opt-${i}" onclick="chooseOption(${i})">
+        ${opt.text}
+      </button>
+    `).join('');
+
+    container.innerHTML = `
+      <span class="step-pill">${current.step}</span>
+      <fieldset class="options-fieldset">
+        <legend class="options-legend">${current.question}</legend>
+        <div style="margin-bottom:0.5rem;">
+          <button type="button" class="tool-btn" onclick="readQuestionAndOptions()">🔊 Escuchar pregunta y opciones</button>
+        </div>
+        ${buttonsHtml}
+      </fieldset>
+      <div id="feedback-box" class="feedback-region" role="region" aria-label="Retroalimentación técnica" hidden></div>
+    `;
+  }
+
+  function readQuestionAndOptions() {
+    const current = casesData[stageIndex];
+    const fullText = current.step + ". " + current.question + " " + current.options.map(o => o.text).join(" ");
+    speakText(fullText);
+  }
+
+  function chooseOption(idx) {
+    const current = casesData[stageIndex];
+    const selected = current.options[idx];
+    score += selected.points;
+
+    current.options.forEach((_, i) => {
+      const btn = document.getElementById('opt-' + i);
+      btn.disabled = true;
+      if (i === idx) btn.classList.add('chosen');
+    });
+
+    const fb = document.getElementById('feedback-box');
+    fb.className = 'feedback-region ' + selected.level;
+    fb.hidden = false;
+    fb.innerHTML = `
+      <p style="margin:0;"><strong>Retroalimentación técnica:</strong> ${selected.feedback}</p>
+      <p style="margin:0.6rem 0 0; font-weight:800;">Puntos obtenidos en esta etapa: +${selected.points} puntos.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+        <button type="button" class="tool-btn" style="margin-top:1rem;" onclick="speakText('${selected.feedback.replace(/'/g, "\'")}')">🔊 Escuchar retroalimentación</button>
+        <button type="button" class="action-btn" onclick="nextStage()">Continuar a la siguiente etapa →</button>
+      </div>
+    `;
+    fb.focus();
+  }
+
+  function nextStage() {
+    stopSpeech();
+    stageIndex++;
+    renderStage();
+  }
+
+  function restartSim() {
+    stopSpeech();
+    stageIndex = 0;
+    score = 0;
+    renderStage();
+  }
+
+  /* --- DIAGRAMAS MODELO ESTRUCTURADOS --- */
+  const flowsContent = {
+    f1: `
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Inicio</span>Detección de Derrame Químico</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li><div class="node-rect"><span class="symbol-tag">Rectángulo — Proceso 1</span>Alertar al personal cercano, aislar el área y consultar Secciones 4, 6 y 8 de la HDS.</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li>
+        <div class="node-diamond"><span class="symbol-tag">Rombo — Decisión Lógica (Sí / No)</span>¿Es un derrame menor controlable por el personal con el kit disponible?</div>
+        <div class="branches">
+          <div class="branch-no"><strong>Rama NO (Derrame Mayor o Gas Tóxico):</strong> Evacuar hacia el punto de reunión, activar alarma general y llamar a Brigada o 911.</div>
+          <div class="branch-yes"><strong>Rama SÍ (Derrame Menor):</strong> Colocarse EPP específico (HDS Sección 8), cercar con barreras y aplicar absorbente inerte compatible.</div>
+        </div>
+        <div class="connector-arrow" aria-hidden="true">↓</div>
+      </li>
+      <li><div class="node-rect"><span class="symbol-tag">Rectángulo — Proceso 2</span>Envasar residuo en contenedor hermético, etiquetar (NOM-018-STPS) y gestionar conforme a NOM-052-SEMARNAT-2005.</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Fin</span>Reporte de Incidente y Liberación del Área</div></li>
+    `,
+    f2: `
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Inicio</span>Detección de Humo o Conato de Incendio</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li><div class="node-rect"><span class="symbol-tag">Rectángulo — Proceso 1</span>Activar alarma contra incendios (NOM-002-STPS-2010) y dar aviso verbal inmediato.</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li>
+        <div class="node-diamond"><span class="symbol-tag">Rombo — Decisión Lógica 1 (Sí / No)</span>¿Es un conato incipiente, tienes ruta de escape libre y el extintor correcto (Clase A, B, C, D o K)?</div>
+        <div class="branches">
+          <div class="branch-no"><strong>Rama NO (Fuego declarado o sin equipo adecuado):</strong> Cerrar puertas sin seguro, evacuar sin correr hacia el punto de reunión y esperar a Bomberos.</div>
+          <div class="branch-yes"><strong>Rama SÍ (Conato controlable):</strong> Aplicar método PASS (Jalar seguro, Apuntar a la base, Presionar manija y Barrer de lado a lado).</div>
+        </div>
+        <div class="connector-arrow" aria-hidden="true">↓</div>
+      </li>
+      <li>
+        <div class="node-diamond"><span class="symbol-tag">Rombo — Decisión Lógica 2 (Sí / No)</span>¿Se extinguió el fuego completamente?</div>
+        <div class="branches">
+          <div class="branch-no"><strong>Rama NO:</strong> Evacuar de inmediato manteniendo la vista hacia el fuego sin dar la espalda.</div>
+          <div class="branch-yes"><strong>Rama SÍ:</strong> Vigilar posible reignición y reportar extintor descargado para recarga inmediata.</div>
+        </div>
+        <div class="connector-arrow" aria-hidden="true">↓</div>
+      </li>
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Fin</span>Pase de Lista en Punto de Reunión</div></li>
+    `,
+    f3: `
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Inicio</span>Salpicadura Química en Piel u Ojos</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li><div class="node-rect"><span class="symbol-tag">Rectángulo — Proceso 1</span>Trasladar de inmediato a la estación lavaojos o regadera de emergencia más cercana sin frotar.</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li><div class="node-rect"><span class="symbol-tag">Rectángulo — Proceso 2</span>Irrigar con agua continua durante mínimo 15 minutos manteniendo párpados abiertos y retirar ropa contaminada bajo el chorro. Prohibido aplicar neutralizantes.</div><div class="connector-arrow" aria-hidden="true">↓</div></li>
+      <li>
+        <div class="node-diamond"><span class="symbol-tag">Rombo — Decisión Lógica (Sí / No)</span>¿Persiste irritación, hay contacto ocular o el químico es corrosivo o tóxico sistémico (HDS Sección 4)?</div>
+        <div class="branches">
+          <div class="branch-yes"><strong>Rama SÍ (Siempre en contacto ocular o corrosivo):</strong> Activar servicio médico de urgencia (911) y entregar copia impresa de la HDS al personal paramédico.</div>
+          <div class="branch-no"><strong>Rama NO (Exposición leve no corrosiva):</strong> Acudir a valoración preventiva en enfermería o servicio médico institucional.</div>
+        </div>
+        <div class="connector-arrow" aria-hidden="true">↓</div>
+      </li>
+      <li><div class="node-oval"><span class="symbol-tag">Óvalo — Fin</span>Seguimiento Médico y Registro de Accidente</div></li>
+    `
+  };
+
+  function showFlow(key) {
+    stopSpeech();
+    ['f1', 'f2', 'f3'].forEach(k => {
+      document.getElementById('btn-' + k).setAttribute('aria-pressed', k === key ? 'true' : 'false');
+    });
+    document.getElementById('flow-list').innerHTML = flowsContent[key];
+  }
+
+  renderStage();
+  showFlow('f1');
+</script>
+</body>
+</html>
